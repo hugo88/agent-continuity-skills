@@ -1,34 +1,32 @@
 ---
 name: session-handoff
-description: Use when ending, pausing, or transferring an AI coding session and the next agent needs a concise workspace snapshot, current goal, blockers, decisions, and safe continuation steps.
+description: Use when ending, pausing, or transferring an AI coding session and the next agent needs a concise goal, workspace state, active files, and safe continuation step.
 ---
 
 # Session Handoff
 
-Create a concise, complete handoff snapshot so another AI coding agent can continue the work without reading the whole conversation.
+Create a short handoff so another AI coding agent can continue without reading the whole chat.
 
 ## When to use
 
-Use this skill before:
+Use before:
 
-- stopping a long-running coding session,
-- switching between agents or tools,
-- handing work from Claude Code to Opencode, Codex, or another CLI agent,
-- compacting or losing chat context,
-- pausing work with uncommitted changes, open blockers, or important decisions.
+- stopping a long-running session,
+- switching tools or agents,
+- compacting or losing context,
+- leaving uncommitted work, blockers, or decisions behind.
 
-Do not use this as a full project report. The handoff should be short, concrete, and actionable.
+Do not write a full project report. The handoff should be concrete and skimmable.
 
-## Output location
+## Where to save
 
-Prefer the first existing location from this list:
+Prefer the first existing local directory:
 
 1. `./.ai/handoffs/`
 2. `./handoff/`
 3. `./handoffs/`
-4. `~/vault/projects/<project-name>/99-handoffs/`
 
-If none exists, ask where to save the handoff or create `./.ai/handoffs/` when project-local handoffs are acceptable.
+If project instructions mention an external memory handoff directory, you may use that too. If none of the above exists, ask where to save the handoff or create `./.ai/handoffs/` when project-local handoffs are acceptable.
 
 Use a timestamped filename:
 
@@ -36,7 +34,7 @@ Use a timestamped filename:
 YYYY-MM-DD-HHMM-session-handoff.md
 ```
 
-## Gather workspace state
+## Gather state
 
 Run:
 
@@ -44,30 +42,17 @@ Run:
 pwd
 ```
 
-If the directory is a git repository, run:
+If this is a git repository, run:
 
 ```bash
 git status --short
 git diff --stat
 git diff --cached --stat
-git diff --name-only
-git diff --cached --name-only
-git log --oneline -5
 ```
 
-If the directory is not a git repository, skip git commands without treating that as an error.
+If it is not a git repository, say so and continue.
 
-## Identify active files
-
-List files that were created, edited, read heavily, or are likely needed next. Prefer exact relative paths.
-
-Include:
-
-- source files changed,
-- tests changed or relevant,
-- docs/specs/plans used,
-- config files touched,
-- handoff or memory files created.
+Identify active files: changed files, files read heavily, tests, plans, docs, or config likely needed next.
 
 ## Write the handoff
 
@@ -76,57 +61,46 @@ Use this structure:
 ````markdown
 # Session Handoff — YYYY-MM-DD HH:MM
 
-## TL;DR for next agent
-- [One to three bullets with the essential state.]
+## TL;DR
+- [1-3 bullets with the essential state.]
 
 ## Session goal
-- [What the session was trying to accomplish.]
+- [What this session was trying to accomplish.]
 
 ## Current state
-- [What is done.]
-- [What is partially done.]
-- [What is not started.]
+- Done: [what is complete]
+- Partial: [what is started but not complete, if anything]
+- Not started / out of scope: [if relevant]
+- Decisions/blockers: [only if relevant]
 
 ## Active files
 - `path/to/file` — why it matters
 
-## Git / workspace state
+## Git / workspace
 ```text
-[Summarized git status, diff stats, or "Not a git repository".]
+[Short summary of git status and diff stats, or "Not a git repository".]
 ```
 
-## Decisions made
-- [Decision] — [reason]
-
-## Blockers / risks
-- [Blocker or risk] — [impact or suggested handling]
-
 ## Next concrete step
-1. [Single safest action the next agent should take first.]
+1. [Single safest first action for the next agent.]
 
-## Commands to continue
+## Useful commands
 ```bash
-[Exact commands that are useful for resuming, testing, or inspecting.]
+[Only commands that are known and useful for resuming, testing, or inspecting.]
 ```
 ````
 
-## Quality checks
+## Rules
 
-Before finishing, verify the handoff:
-
-- names the current goal,
-- states whether git has uncommitted changes,
-- lists active files with paths,
-- records decisions and blockers,
-- gives one concrete next step,
-- includes commands useful to the next agent,
-- avoids secrets, credentials, and private tokens,
-- is short enough to scan quickly.
+- Keep it short.
+- Include exact paths.
+- Do not include secrets, tokens, cookies, passwords, or API keys.
+- If a secret matters, mention only where it must be configured, never its value.
 
 ## Final response
 
 After saving the file, report:
 
-- where the handoff was saved,
+- where it was saved,
 - the next concrete step,
 - any unresolved blocker.

@@ -1,58 +1,17 @@
 # Agent Continuity Skills
 
-Reusable continuity workflow for AI coding agents.
+Small, portable skills for carrying coding context across AI agent sessions.
 
-Keywords: agent continuity, session handoff, session resume, AI coding workflow, git-aware handoff, external project memory, long-running coding sessions.
+Use them when a session is ending, context is about to be lost, or work is moving between tools such as Claude Code, Opencode, Codex, Pi, or another CLI coding agent.
 
-This repository provides two portable skills and a small set of templates for keeping context across long-running AI coding sessions, tool switches, and handoffs between agents such as Claude Code, Opencode, Codex, and similar CLI-based coding assistants.
-
-## What problem does this solve?
-
-AI coding sessions often lose useful context when:
-
-- a context window fills up,
-- an agent reaches a limit,
-- work moves from one tool to another,
-- decisions and blockers stay hidden in chat history,
-- a new agent starts without knowing the current workspace state.
-
-Agent Continuity Skills make the handoff explicit: one skill writes a concise session snapshot, and another skill reads it before work resumes.
-
-## Who is this for?
-
-Use this if you:
-
-- work on long-running coding tasks with AI agents,
-- switch between Claude Code, Opencode, Codex, or similar tools,
-- want git-aware session handoff notes,
-- keep external project memory in Obsidian, a markdown vault, or another notes system,
-- want a generic workflow that is not tied to a private project.
+The design is intentionally KISS: two skills, git-aware snapshots, optional project memory. No required vault system, no mandatory worklog ritual.
 
 ## Included skills
 
-### `session-handoff`
-
-Creates a handoff snapshot at the end of a session. It guides the agent to collect:
-
-- current working directory,
-- git and workspace state,
-- active files,
-- decisions made,
-- blockers,
-- next concrete step,
-- commands for the next agent,
-- a short TL;DR.
-
-### `session-resume`
-
-Restores context at the start of a new session. It guides the agent to:
-
-- find the latest handoff,
-- read local project instructions,
-- inspect git state,
-- summarize the current goal,
-- identify risks,
-- propose a safe first step before coding.
+| Skill | Use when | What it does |
+| --- | --- | --- |
+| [`session-handoff`](skills/session-handoff/SKILL.md) | Ending or pausing a session | Writes a short snapshot: goal, workspace state, active files, decisions/blockers if relevant, and the next safe step. |
+| [`session-resume`](skills/session-resume/SKILL.md) | Starting or continuing work | Reads the latest handoff, checks project instructions and git state, then reports the first safe step before editing. |
 
 ## Install
 
@@ -62,124 +21,78 @@ By default, the installer copies skills to Opencode's user skills directory:
 ./install.sh
 ```
 
-Default target:
-
-```text
-~/.config/opencode/skills
-```
-
-Override the target directory with `SKILLS_DIR`:
+Override the target directory for other agents:
 
 ```bash
 SKILLS_DIR="$HOME/.claude/skills" ./install.sh
+SKILLS_DIR="$HOME/.config/opencode/skills" ./install.sh
 ```
 
-After installation, restart your agent or reload skills if your tool supports it.
-
-## Manual install
-
-Copy the skill directories into your agent's skills directory:
+Or copy manually, adjusting the target directory for your agent:
 
 ```bash
 cp -r skills/session-handoff ~/.config/opencode/skills/
 cp -r skills/session-resume ~/.config/opencode/skills/
 ```
 
-Adjust the destination path for your tool.
+Restart your agent or reload skills after installation.
 
 ## Usage
 
-### End a session with `session-handoff`
-
-When a session is ending, ask your agent to use:
+At the end of a session:
 
 ```text
 session-handoff
 ```
 
-The skill should create a markdown handoff in a project-local or external memory location such as:
-
-```text
-./.ai/handoffs/
-./handoff/
-./handoffs/
-~/vault/projects/<project-name>/99-handoffs/
-```
-
-Prefer a project-local directory if you do not use external project memory.
-
-### Start a session with `session-resume`
-
-At the beginning of a new session, ask your agent to use:
+At the start of a new session:
 
 ```text
 session-resume
 ```
 
-The skill should read the latest handoff, inspect local instructions, check git state, and produce a short resume report before coding starts.
-
-## Claude Code
-
-Claude Code commonly reads `CLAUDE.md`. For compatibility, copy:
+Typical handoff locations:
 
 ```text
-templates/repo-CLAUDE.md
+./.ai/handoffs/
+./handoff/
+./handoffs/
 ```
 
-to your repository as:
+If you use an external project memory directory, document its handoff path in your project `AGENTS.md`. The skills treat external memory as optional.
+
+## Optional templates
+
+- [`templates/repo-AGENTS.md`](templates/repo-AGENTS.md) — lightweight project instructions for continuity-aware agents.
+- [`templates/repo-CLAUDE.md`](templates/repo-CLAUDE.md) — tiny Claude Code bridge that delegates to `AGENTS.md`.
+- [`templates/vault-AGENTS.md`](templates/vault-AGENTS.md) — optional external-memory instructions.
+
+Example minimal memory layout:
 
 ```text
-CLAUDE.md
+projects/my-project/
+├── AGENTS.md
+├── 99-handoffs/
+├── plans/    # optional
+└── notes/    # optional
 ```
 
-The template delegates to `AGENTS.md`:
+See [`examples/basic/vault-structure.md`](examples/basic/vault-structure.md) for a simple example.
+
+## Claude Code compatibility
+
+Claude Code commonly reads `CLAUDE.md`. To keep one shared instruction file, copy:
+
+```text
+templates/repo-CLAUDE.md -> CLAUDE.md
+templates/repo-AGENTS.md -> AGENTS.md
+```
+
+The Claude template contains only:
 
 ```md
 @AGENTS.md
 ```
-
-This keeps one shared instruction file for multiple agents.
-
-## Opencode
-
-Opencode can use skills installed under:
-
-```text
-~/.config/opencode/skills
-```
-
-Run `./install.sh`, then restart Opencode or reload skills. You can also copy `templates/repo-AGENTS.md` into a project as `AGENTS.md` to bootstrap the continuity workflow.
-
-## External project memory
-
-External project memory is optional. You can use Obsidian, a markdown vault, a synced folder, or any directory of notes.
-
-If you use one, copy:
-
-```text
-templates/vault-AGENTS.md
-```
-
-into the root of that memory area as `AGENTS.md`. The template describes a generic structure for worklogs, plans, decisions, errors, codemaps, and handoffs.
-
-See:
-
-- `examples/basic/vault-structure.md`
-- `examples/advanced/vault-structure.md`
-
-## Customize for your project
-
-Recommended setup:
-
-1. Copy `templates/repo-AGENTS.md` to your repository as `AGENTS.md`.
-2. If using Claude Code, copy `templates/repo-CLAUDE.md` to `CLAUDE.md`.
-3. Choose where handoffs should live:
-   - `./.ai/handoffs/` for project-local handoffs,
-   - an external memory folder for cross-tool continuity.
-4. At session end, run `session-handoff`.
-5. At session start, run `session-resume`.
-
-Keep project-specific details in your own `AGENTS.md`, `CLAUDE.md`, or external memory. Keep these skills generic.
 
 ## Repository structure
 
@@ -198,8 +111,13 @@ agent-continuity-skills/
 │   ├── repo-CLAUDE.md
 │   └── vault-AGENTS.md
 └── examples/
-    ├── basic/
-    │   └── vault-structure.md
-    └── advanced/
+    └── basic/
         └── vault-structure.md
 ```
+
+## Rules of thumb
+
+- Keep handoffs short enough to scan.
+- Include exact file paths and useful commands.
+- Do not store secrets, tokens, cookies, passwords, or API keys.
+- Use project docs or your own `AGENTS.md` for project-specific memory paths.

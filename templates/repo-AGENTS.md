@@ -20,7 +20,7 @@ Before making changes:
 - Prefer small, focused changes.
 - Do not perform broad refactors unless the task requires them.
 - Keep project-specific decisions in project docs or external memory.
-- Record important decisions, blockers, and next steps before ending the session.
+- Optionally record decisions, blockers, or next steps for the next session, then run `session-handoff`.
 
 ## End of session
 
